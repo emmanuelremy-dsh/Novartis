@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<!-- saved from url=(0065)file:///Users/emmanuelremy/Downloads/novartis-proposal%20(3).html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>datascalehr × Novartis — Confidential Proposal</title>
+<link href="./datascalehr × Novartis — Architecture Proposal 051126_files/css2" rel="stylesheet">
+<style>
+  :root {
+    --dsh-blue: #00a1ff;
+    --deep-navy: #0f1729;
+    --navy-blue: #1a2b4a;
+    --charcoal: #1f2937;
+    --medium-gray: #6b7280;
+    --light-gray: #f5f7fa;
+    --diagram-bg: #f0f6ff;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --border: #e5e7eb;
+    --sidebar-width: 260px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Lexend', -apple-system, sans-serif;
+    background: #fff;
+    color: var(--charcoal);
+    line-height: 1.7;
+    overflow-x: hidden;
+    font-size: 14px;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed; top: 0; left: 0;
+    width: var(--sidebar-width); height: 100vh;
+    background: var(--deep-navy);
+    display: flex; flex-direction: column;
+    z-index: 100; border-right: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .sidebar-logo { padding: 28px 24px 20px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+
+  .logo-mark { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+
+  .logo-plus { width: 18px; height: 18px; position: relative; flex-shrink: 0; }
+  .logo-plus::before, .logo-plus::after { content: ''; position: absolute; background: #479ff8; border-radius: 2px; }
+  .logo-plus::before { width: 4px; height: 18px; left: 7px; top: 0; }
+  .logo-plus::after  { width: 18px; height: 4px; left: 0; top: 7px; background: #73bff9; }
+
+  .logo-text { font-size: 13px; font-weight: 600; color: #fff; letter-spacing: -0.3px; }
+  .logo-text span { color: var(--dsh-blue); }
+  .logo-sub { font-size: 10px; color: rgba(255,255,255,0.35); letter-spacing: 0.5px; text-transform: uppercase; }
+
+  .sidebar-nav { flex: 1; padding: 16px 0; overflow-y: auto; }
+
+  .nav-label { font-size: 9px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: rgba(255,255,255,0.25); padding: 8px 24px 6px; }
+
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 24px; cursor: pointer; transition: all 0.2s; border-left: 2px solid transparent; text-decoration: none; }
+  .nav-item:hover { background: rgba(255,255,255,0.05); }
+  .nav-item.active { border-left-color: var(--dsh-blue); background: rgba(0,161,255,0.08); }
+
+  .nav-num { font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.25); min-width: 18px; }
+  .nav-item.active .nav-num { color: var(--dsh-blue); }
+
+  .nav-title { font-size: 11.5px; font-weight: 400; color: rgba(255,255,255,0.5); line-height: 1.3; }
+  .nav-item.active .nav-title { color: #fff; font-weight: 500; }
+
+  .sidebar-footer { padding: 16px 24px 20px; border-top: 1px solid rgba(255,255,255,0.06); }
+
+  .confidential-badge { display: inline-flex; align-items: center; gap: 5px; background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.25); color: #f87171; font-size: 9.5px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; padding: 4px 8px; border-radius: 4px; margin-bottom: 8px; }
+  .confidential-badge::before { content: ''; width: 5px; height: 5px; background: #f87171; border-radius: 50%; }
+
+  .version-tag { font-size: 10px; color: rgba(255,255,255,0.25); }
+
+  /* MAIN */
+  .main { margin-left: var(--sidebar-width); min-height: 100vh; }
+
+  /* DRAFT BANNER */
+  .draft-banner { background: rgba(245,158,11,0.07); border-bottom: 1px solid rgba(245,158,11,0.2); padding: 11px 72px; display: flex; align-items: center; gap: 10px; font-size: 13px; color: #92400e; }
+  .draft-banner strong { font-weight: 600; }
+
+  /* HERO */
+  .hero { background: var(--deep-navy); padding: 80px 72px 72px; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; top: -120px; right: -120px; width: 500px; height: 500px; background: radial-gradient(circle, rgba(0,161,255,0.1) 0%, transparent 70%); pointer-events: none; }
+
+  .hero-eyebrow { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; }
+  .hero-badge { font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--dsh-blue); background: rgba(0,161,255,0.1); border: 1px solid rgba(0,161,255,0.2); padding: 5px 12px; border-radius: 100px; }
+  .hero-divider { width: 1px; height: 16px; background: rgba(255,255,255,0.15); }
+  .hero-date { font-size: 11px; color: rgba(255,255,255,0.35); letter-spacing: 0.5px; }
+
+  .hero-title { font-size: 36px; font-weight: 700; color: #fff; line-height: 1.15; letter-spacing: -0.8px; max-width: 680px; margin-bottom: 16px; }
+  .hero-title em { font-style: normal; color: var(--dsh-blue); }
+
+  .hero-subtitle { font-size: 14.5px; color: rgba(255,255,255,0.55); max-width: 620px; font-weight: 300; line-height: 1.75; margin-bottom: 44px; }
+
+  .hero-meta { display: flex; gap: 44px; flex-wrap: wrap; }
+  .meta-item { display: flex; flex-direction: column; gap: 3px; }
+  .meta-label { font-size: 9px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,0.3); }
+  .meta-value { font-size: 12.5px; color: rgba(255,255,255,0.7); }
+  .status-dot { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--warning); }
+  .status-dot::before { content: ''; width: 6px; height: 6px; background: var(--warning); border-radius: 50%; }
+
+  /* SECTIONS */
+  .section { padding: 72px 72px 84px; border-bottom: 1px solid var(--border); }
+  .section:nth-child(even) { background: var(--light-gray); }
+  .section:nth-child(odd)  { background: #fff; }
+
+  .section-header { display: flex; align-items: flex-start; gap: 20px; margin-bottom: 44px; }
+
+  .section-num { font-size: 11px; font-weight: 700; color: var(--dsh-blue); background: rgba(0,161,255,0.08); border: 1px solid rgba(0,161,255,0.2); padding: 4px 10px; border-radius: 4px; letter-spacing: 0.5px; white-space: nowrap; margin-top: 4px; }
+
+  .section-titles h2 { font-size: 27px; font-weight: 700; color: var(--charcoal); letter-spacing: -0.5px; margin-bottom: 8px; }
+  .section-titles p { font-size: 14px; color: var(--medium-gray); font-weight: 300; line-height: 1.75; max-width: 640px; }
+
+  /* CALLOUT */
+  .review-callout { background: rgba(245,158,11,0.05); border: 1px solid rgba(245,158,11,0.2); border-radius: 10px; padding: 16px 20px; margin-bottom: 32px; font-size: 13.5px; color: var(--charcoal); display: flex; gap: 10px; align-items: flex-start; line-height: 1.7; }
+  .review-callout .icon { font-size: 14px; margin-top: 2px; flex-shrink: 0; }
+
+  /* ARCH DIAGRAMS - LIGHT */
+  .arch-diagram { background: var(--diagram-bg); border: 1px solid rgba(0,161,255,0.15); border-radius: 16px; padding: 36px 32px; margin-bottom: 24px; overflow-x: auto; }
+
+  .arch-flow { display: flex; align-items: stretch; gap: 0; min-width: 820px; }
+
+  .arch-col { display: flex; flex-direction: column; gap: 7px; min-width: 140px; }
+
+  .arch-col-label { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--medium-gray); margin-bottom: 8px; padding: 0 2px; }
+
+  .arch-box { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 10px 13px; font-size: 12px; color: var(--charcoal); font-weight: 500; line-height: 1.35; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .arch-box small { display: block; font-size: 10.5px; color: var(--medium-gray); margin-top: 2px; font-weight: 300; }
+
+  .arch-box.live { background: rgba(16,185,129,0.05); border-color: rgba(16,185,129,0.3); }
+  .arch-box.warn { background: rgba(245,158,11,0.05); border-color: rgba(245,158,11,0.3); }
+  .arch-box.accent { background: rgba(0,161,255,0.05); border-color: rgba(0,161,255,0.25); color: var(--navy-blue); }
+  .arch-box.dashed { border-style: dashed; background: #fafafa; color: var(--medium-gray); }
+
+  .arch-arrow { display: flex; align-items: center; justify-content: center; padding: 0 8px; color: rgba(0,161,255,0.4); font-size: 18px; flex-shrink: 0; align-self: center; margin-top: 20px; }
+
+  .pain-badge { display: flex; align-items: flex-start; gap: 7px; background: rgba(239,68,68,0.05); border: 1px solid rgba(239,68,68,0.2); border-radius: 7px; padding: 9px 11px; font-size: 11px; color: var(--charcoal); line-height: 1.4; }
+  .pain-badge .pi { color: #dc2626; font-size: 12px; flex-shrink: 0; }
+
+  .dsh-layer { background: #fff; border: 2px solid rgba(0,161,255,0.4); border-radius: 12px; padding: 18px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 2px 8px rgba(0,161,255,0.08); }
+
+  .stage-tag { display: inline-block; font-size: 9px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; background: var(--dsh-blue); color: #fff; padding: 2px 7px; border-radius: 3px; margin-bottom: 4px; }
+
+  .dsh-stage-title { font-size: 12.5px; font-weight: 600; color: var(--charcoal); line-height: 1.3; }
+  .dsh-stage-desc { font-size: 11px; color: var(--medium-gray); line-height: 1.5; font-weight: 300; }
+
+  .dsh-combined-layer { background: #fff; border: 1.5px solid rgba(0,161,255,0.25); border-radius: 12px; padding: 20px 24px; display: flex; gap: 20px; align-items: flex-start; margin-bottom: 20px; }
+
+  .dsh-combined-title { font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--dsh-blue); margin-bottom: 6px; }
+  .dsh-combined-desc { font-size: 13px; color: var(--medium-gray); line-height: 1.65; font-weight: 300; }
+
+  .shared-badge { display: inline-flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .shared-pill { font-size: 10px; background: rgba(0,161,255,0.07); border: 1px solid rgba(0,161,255,0.2); color: var(--navy-blue); padding: 3px 9px; border-radius: 100px; }
+
+  .diagram-note { font-size: 13px; color: var(--medium-gray); background: var(--light-gray); border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; line-height: 1.75; }
+
+  /* MAPPING TABLE */
+  .table-wrapper { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+  .mapping-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .mapping-table thead tr { background: var(--deep-navy); }
+  .mapping-table thead th { padding: 14px 22px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: rgba(255,255,255,0.5); text-align: left; }
+  .mapping-table thead th:first-child { width: 42%; }
+  .mapping-table tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+  .mapping-table tbody tr:hover { background: rgba(0,161,255,0.02); }
+  .mapping-table tbody tr:last-child { border-bottom: none; }
+  .mapping-table td { padding: 20px 22px; vertical-align: top; line-height: 1.7; color: var(--charcoal); }
+  .mapping-table td:first-child { border-right: 1px solid var(--border); }
+  .approach-tag { display: inline-block; font-size: 10px; font-weight: 600; color: var(--dsh-blue); background: rgba(0,161,255,0.07); border: 1px solid rgba(0,161,255,0.2); padding: 2px 8px; border-radius: 4px; margin-bottom: 8px; letter-spacing: 0.3px; }
+
+  /* VALIDATION FLOW */
+  .validation-flow { display: flex; flex-direction: column; max-width: 780px; }
+  .val-step { display: flex; gap: 22px; align-items: flex-start; }
+  .val-step-line { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+  .val-num { width: 38px; height: 38px; background: #fff; border: 2px solid var(--dsh-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--dsh-blue); flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,161,255,0.12); }
+  .val-num.compound { font-size: 18px; }
+  .val-connector { width: 2px; height: 28px; background: rgba(0,161,255,0.18); flex-shrink: 0; }
+  .val-body { flex: 1; padding-bottom: 30px; }
+  .val-title { font-size: 15px; font-weight: 600; color: var(--charcoal); margin-bottom: 6px; }
+  .val-desc { font-size: 13.5px; color: var(--medium-gray); line-height: 1.7; }
+  .val-rules { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .val-rule-box { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .val-rule-title { font-size: 11px; font-weight: 600; color: var(--dsh-blue); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .val-rule-desc { font-size: 12px; color: var(--medium-gray); line-height: 1.55; }
+
+  .val-branch { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 0 0 30px 60px; }
+  .val-branch-box { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+  .val-branch-box.pass-box { background: rgba(16,185,129,0.03); border-color: rgba(16,185,129,0.25); }
+  .val-branch-box.fail-box { background: rgba(245,158,11,0.03); border-color: rgba(245,158,11,0.25); }
+  .branch-header { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; margin-bottom: 7px; }
+  .branch-icon { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+  .pass-icon { background: rgba(16,185,129,0.12); color: var(--success); }
+  .fail-icon { background: rgba(245,158,11,0.12); color: var(--warning); }
+  .branch-desc { font-size: 12.5px; color: var(--medium-gray); line-height: 1.6; }
+
+  .feedback-loop { display: flex; align-items: flex-start; gap: 14px; padding: 14px 18px; background: rgba(0,161,255,0.04); border: 1px solid rgba(0,161,255,0.2); border-radius: 8px; margin-top: 16px; }
+  .feedback-loop-icon { font-size: 20px; color: var(--dsh-blue); margin-top: 1px; }
+  .feedback-loop-text { font-size: 13px; color: var(--charcoal); line-height: 1.65; }
+  .feedback-loop-text strong { color: var(--dsh-blue); }
+
+  /* PHASES */
+  .phases-timeline { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 36px; }
+  .phase-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+  .phase-header { background: var(--deep-navy); padding: 20px 22px; }
+  .phase-tag { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--dsh-blue); margin-bottom: 6px; }
+  .phase-name { font-size: 15px; font-weight: 600; color: #fff; margin-bottom: 3px; }
+  .phase-timing { font-size: 11px; color: rgba(255,255,255,0.4); }
+  .phase-body { padding: 20px 22px; }
+  .phase-body ul { padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .phase-body ul li { font-size: 13px; color: var(--charcoal); display: flex; align-items: flex-start; gap: 8px; line-height: 1.5; }
+  .phase-body ul li::before { content: '→'; color: var(--dsh-blue); font-size: 11px; margin-top: 2px; flex-shrink: 0; }
+
+  .partner-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 20px; }
+  .partner-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+  .partner-name { font-size: 13.5px; font-weight: 600; color: var(--charcoal); margin-bottom: 4px; }
+  .partner-desc { font-size: 12px; color: var(--medium-gray); line-height: 1.55; }
+
+  /* NEXT STEPS */
+  .next-steps-grid { display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+  .next-step-card { display: flex; gap: 20px; align-items: flex-start; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 22px 26px; transition: border-color 0.2s; }
+  .next-step-card:hover { border-color: rgba(0,161,255,0.3); }
+  .next-step-icon { width: 42px; height: 42px; background: rgba(0,161,255,0.07); border: 1px solid rgba(0,161,255,0.2); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .next-step-title { font-size: 15px; font-weight: 600; color: var(--charcoal); margin-bottom: 5px; }
+  .next-step-desc { font-size: 13.5px; color: var(--medium-gray); line-height: 1.7; }
+  .next-step-timing { font-size: 11.5px; color: var(--dsh-blue); font-weight: 500; margin-top: 5px; }
+
+  .living-doc { background: var(--deep-navy); border-radius: 12px; padding: 26px 30px; margin-bottom: 20px; }
+  .living-doc-title { font-size: 14px; font-weight: 600; color: #fff; margin-bottom: 8px; }
+  .living-doc-desc { font-size: 13.5px; color: rgba(255,255,255,0.5); line-height: 1.75; font-weight: 300; }
+
+  .changelog { background: var(--light-gray); border: 1px solid var(--border); border-radius: 10px; padding: 20px 24px; }
+  .changelog-title { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--medium-gray); margin-bottom: 14px; }
+  .changelog-item { display: flex; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .changelog-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .changelog-version { font-weight: 600; color: var(--dsh-blue); min-width: 36px; font-size: 11px; }
+  .changelog-desc { color: var(--charcoal); line-height: 1.6; }
+
+  .observations-list { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+  .obs-item { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; color: var(--charcoal); line-height: 1.7; padding: 14px 18px; background: rgba(245,158,11,0.03); border: 1px solid rgba(245,158,11,0.15); border-radius: 8px; }
+  .obs-bullet { width: 6px; height: 6px; background: var(--warning); border-radius: 50%; flex-shrink: 0; margin-top: 7px; }
+
+  .footer { background: var(--deep-navy); padding: 28px 72px; display: flex; justify-content: space-between; align-items: center; }
+  .footer-left { font-size: 12px; color: rgba(255,255,255,0.3); }
+  .footer-right { font-size: 11px; color: rgba(255,255,255,0.2); }
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <div class="logo-plus"></div>
+      <div class="logo-text">datascale<span>hr</span></div>
+    </div>
+    <div class="logo-sub">For Novartis P&amp;O</div>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-label">Proposal</div>
+    <a class="nav-item active" href="file:///Users/emmanuelremy/Downloads/novartis-proposal%20(3).html#hero"><span class="nav-num">—</span><span class="nav-title">Overview</span></a>
+    <a class="nav-item" href="file:///Users/emmanuelremy/Downloads/novartis-proposal%20(3).html#section-01"><span class="nav-num">01</span><span class="nav-title">Current State</span></a>
+    <a class="nav-item" href="file:///Users/emmanuelremy/Downloads/novartis-proposal%20(3).html#section-02"><span class="nav-num">02</span><span class="nav-title">Architecture</span></a>
+    <a class="nav-item" href="file:///Users/emmanuelremy/Downloads/novartis-proposal%20(3).html#section-03"><span class="nav-num">03</span><span class="nav-title">Mapping to Discussion</span></a>
+    <a class="nav-item" href="file:///Users/emmanuelremy/Downloads/novartis-proposal%20(3).html#section-04"><span class="nav-num">04</span><span class="nav-title">Validation Mechanism</span></a>
+    <a class="nav-item" href="file:///Users/emmanuelremy/Downloads/novartis-proposal%20(3).html#section-05"><span class="nav-num">05</span><span class="nav-title">Implementation</span></a>
+    <a class="nav-item" href="file:///Users/emmanuelremy/Downloads/novartis-proposal%20(3).html#section-06"><span class="nav-num">06</span><span class="nav-title">Next Steps</span></a>
+  </div>
+  <div class="sidebar-footer">
+    <div class="confidential-badge">Confidential</div>
+    <div class="version-tag">v1.1 · 11 May 2026</div>
+  </div>
+</nav>
+
+<div class="main">
+
+  <div class="draft-banner">
+    <span>⚠</span>
+    <span><strong>Working draft — for discussion purposes only.</strong> This document reflects the current shared understanding as of 11 May 2026. Contents are subject to your review of Section 01.</span>
+  </div>
+
+  <section class="hero" id="hero">
+    <div class="hero-eyebrow">
+      <span class="hero-badge">Architecture Proposal</span>
+      <div class="hero-divider"></div>
+      <span class="hero-date">Following 2 May 2026 discussion with Holger Ness, Head of People Services</span>
+    </div>
+    <h1 class="hero-title">Pre-production data quality and <em>payroll connectivity</em> at Novartis</h1>
+    <p class="hero-subtitle">This document outlines where datascalehr would supplement the current Novartis architecture as a context layer used at two stages of the dataflow: validating data into Workday before it enters the production cycle, and validating data out of Workday before it reaches the payroll providers.</p>
+    <div class="hero-meta">
+      <div class="meta-item"><span class="meta-label">Prepared for</span><span class="meta-value">Novartis People &amp; Organization</span></div>
+      <div class="meta-item"><span class="meta-label">Prepared by</span><span class="meta-value">Jerome Gouvernel, datascalehr</span></div>
+      <div class="meta-item"><span class="meta-label">Primary contacts</span><span class="meta-value">Sebastian Münich · Nicole Adler</span></div>
+      <div class="meta-item"><span class="meta-label">Status</span><span class="meta-value"><span class="status-dot">Discussion stage · NDA pending</span></span></div>
+    </div>
+  </section>
+
+  <!-- S01 -->
+  <section class="section" id="section-01">
+    <div class="section-header">
+      <div class="section-num">01</div>
+      <div class="section-titles">
+        <h2>Current state — as we understand it</h2>
+        <p>The diagram below reflects our reading of the current Novartis architecture and the points of friction discussed on the 2 May call. It is intended for review — anything wrong, oversimplified, or missing should be corrected before the demonstration.</p>
+      </div>
+    </div>
+
+    <div class="review-callout">
+      <span class="icon">⚠</span>
+      <span>We would rather know now than carry an incorrect assumption into the architecture session. If any column is incorrect, oversimplified, or missing context — additional sources, country flows that bypass Workday, integrations not shown — please mark it up and send back.</span>
+    </div>
+
+    <div class="arch-diagram">
+      <div class="arch-flow">
+        <div class="arch-col">
+          <div class="arch-col-label">Sources</div>
+          <div class="arch-box">Recruitment<small>new hires</small></div>
+          <div class="arch-box">Talent<small>org changes</small></div>
+          <div class="arch-box">Self-service / Mgr<small>requests, edits</small></div>
+          <div class="arch-box">Time &amp; Attendance<small>Workforce Software</small></div>
+          <div class="arch-box">ServiceNow<small>tickets, templates</small></div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-col" style="min-width:205px">
+          <div class="arch-col-label">People Services Lifecycle</div>
+          <div class="arch-box" style="margin-bottom:6px;background:var(--light-gray)">
+            <span style="font-size:12.5px;font-weight:600;color:var(--charcoal)">720 specialists</span>
+            <small>5 service centers</small>
+          </div>
+          <div class="pain-badge"><span class="pi">!</span>Manual data screening — faulty / incomplete inputs</div>
+          <div class="pain-badge"><span class="pi">!</span>Excel-based reconciliation in some markets</div>
+          <div class="pain-badge"><span class="pi">!</span>Callbacks for missing data — request closed and reopened</div>
+          <div class="pain-badge"><span class="pi">!</span>Multiple parallel runs to validate before final send</div>
+          <div class="pain-badge"><span class="pi">!</span>Rework required when faulty data passes through</div>
+          <div style="margin-top:8px;font-size:11px;color:var(--medium-gray)">99.7% accuracy at high manual cost</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-col">
+          <div class="arch-col-label">Core Systems</div>
+          <div class="arch-box live" style="margin-bottom:8px">Workday<small>Live for 18 months</small></div>
+          <div class="arch-box warn">SAP (legacy)<small>EOL mid-2026</small></div>
+          <div style="margin-top:10px;font-size:11px;color:var(--medium-gray);line-height:1.6">5+ separate integrations — each its own engineering project</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-col" style="min-width:150px">
+          <div class="arch-col-label">Payroll Providers</div>
+          <div class="arch-box accent">SDWorx<small>DE · AT · BE</small></div>
+          <div class="arch-box accent">Strada<small>FR + others</small></div>
+          <div class="arch-box accent">ADP<small>US + others</small></div>
+          <div class="arch-box accent">Promenix<small>Selected countries</small></div>
+          <div class="arch-box dashed">Local solutions<small>RU · CN · JP + remaining</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="font-size:11px;font-weight:600;letter-spacing:0.8px;text-transform:uppercase;color:var(--medium-gray);margin-bottom:12px">Observations from the 2 May discussion — please verify or correct</div>
+    <div class="observations-list">
+      <div class="obs-item"><div class="obs-bullet"></div>Requests arrive into the lifecycle team incomplete or with invalid fields. The Tier 1 team filters incoming traffic manually before handover.</div>
+      <div class="obs-item"><div class="obs-bullet"></div>Reconciliation across Workday and payroll outputs depends on country-specific routines, including spreadsheet-based work in some markets.</div>
+      <div class="obs-item"><div class="obs-bullet"></div>Each Workday-to-payroll integration is built and maintained as a separate engineering effort, country by country.</div>
+      <div class="obs-item"><div class="obs-bullet"></div>Headline payroll accuracy stands at 99.7%. The cost of reaching it is 720 specialists, multiple parallel runs, and friction at every handoff.</div>
+    </div>
+  </section>
+
+  <!-- S02 -->
+  <section class="section" id="section-02">
+    <div class="section-header">
+      <div class="section-num">02</div>
+      <div class="section-titles">
+        <h2>Architecture — datascalehr at two stages</h2>
+        <p>Novartis operates payroll across 94 countries for 80,000 employees through Workday and three primary providers. This proposal places datascalehr as a single context layer used at both points of validation in the dataflow.</p>
+      </div>
+    </div>
+
+    <div class="arch-diagram">
+      <div class="dsh-combined-layer">
+        <div style="flex:1">
+          <div class="dsh-combined-title">datascalehr context layer — one system, used at two stages</div>
+          <div class="dsh-combined-desc">Both stages share one knowledge model and one set of normalized data. A correction made in one country and one stage improves accuracy across the estate at both stages.</div>
+          <div class="shared-badge">
+            <span class="shared-pill">Field-level mechanism</span>
+            <span class="shared-pill">Reconciliation engine</span>
+            <span class="shared-pill">1.5M+ validated mappings</span>
+            <span class="shared-pill">150+ countries</span>
+          </div>
+        </div>
+      </div>
+      <div class="arch-flow">
+        <div class="arch-col">
+          <div class="arch-col-label">Sources</div>
+          <div class="arch-box">Recruitment Services</div>
+          <div class="arch-box">Talent &amp; Org changes</div>
+          <div class="arch-box">Manager &amp; self-service</div>
+          <div class="arch-box">Time &amp; Attendance<small>Workforce Software</small></div>
+          <div class="arch-box">ServiceNow<small>tickets, requests</small></div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-col" style="min-width:165px">
+          <div class="arch-col-label">Stage 1</div>
+          <div class="dsh-layer">
+            <div>
+              <div class="stage-tag">Stage 1</div>
+              <div class="dsh-stage-title">Pre-Workday validation</div>
+            </div>
+            <div class="dsh-stage-desc">Validates data into Workday against field rules before lifecycle team intervention</div>
+            <div style="font-size:10.5px;color:var(--medium-gray);margin-top:2px">Sits between ServiceNow and Workday</div>
+          </div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-col">
+          <div class="arch-col-label">System of Record</div>
+          <div class="arch-box live" style="padding:18px 14px">
+            <div style="font-size:13px;font-weight:600;color:var(--charcoal);margin-bottom:4px">Workday</div>
+            <div style="font-size:11px;color:var(--medium-gray)">Live for 18 months</div>
+            <div style="font-size:10.5px;color:var(--medium-gray);margin-top:4px">SAP shutdown completing mid-2026</div>
+          </div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-col" style="min-width:165px">
+          <div class="arch-col-label">Stage 2</div>
+          <div class="dsh-layer">
+            <div>
+              <div class="stage-tag">Stage 2</div>
+              <div class="dsh-stage-title">Pre-payroll validation</div>
+            </div>
+            <div class="dsh-stage-desc">Validates data leaving Workday against each payroll provider's country rules</div>
+            <div style="font-size:10.5px;color:var(--medium-gray);margin-top:2px">Sits between Workday and payroll providers</div>
+          </div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-col">
+          <div class="arch-col-label">Payroll Providers</div>
+          <div class="arch-box accent">SDWorx</div>
+          <div class="arch-box accent">Strada</div>
+          <div class="arch-box accent">ADP</div>
+          <div class="arch-box accent">Promenix</div>
+          <div class="arch-box dashed">Country-specific<small>RU · CN · JP</small></div>
+        </div>
+      </div>
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid rgba(0,161,255,0.12)">
+        <div style="font-size:10px;font-weight:600;letter-spacing:0.8px;text-transform:uppercase;color:var(--medium-gray);margin-bottom:10px">Adjacent use cases on the same data layer</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <span style="font-size:11.5px;background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.2);color:#065f46;padding:4px 12px;border-radius:100px">Pay equity reporting</span>
+          <span style="font-size:11.5px;background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.2);color:#065f46;padding:4px 12px;border-radius:100px">General ledger integration</span>
+          <span style="font-size:11.5px;background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.2);color:#065f46;padding:4px 12px;border-radius:100px">Labor cost reporting</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="diagram-note">Stage 1 sits between ServiceNow and Workday — it validates incoming requests against Workday field rules before they reach the lifecycle team, so faulty inputs do not enter the production cycle. Stage 2 sits between Workday and the payroll providers — it validates outgoing data against the rules of each downstream system before it is sent. Both stages share one knowledge model and one set of normalized data.</div>
+  </section>
+
+  <!-- S03 -->
+  <section class="section" id="section-03">
+    <div class="section-header">
+      <div class="section-num">03</div>
+      <div class="section-titles">
+        <h2>Mapping to discussion topics</h2>
+        <p>The five topics raised on the 2 May call, with the corresponding datascalehr capability for each. Intended as a reference for the demonstration session and the architecture discussion that follows.</p>
+      </div>
+    </div>
+    <div class="table-wrapper">
+      <table class="mapping-table">
+        <thead>
+          <tr><th>Topic raised on the call</th><th>Proposed approach</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Incoming requests reach the People Services Lifecycle team with missing or invalid fields, requiring rework before processing.</td>
+            <td><div class="approach-tag">Stage 1 · Pre-Workday validation</div><div>Field-level checks performed against Workday rules at the point ServiceNow data enters the production cycle. Failed validations create ServiceNow tickets routed to the originating source. The lifecycle team handles exceptions rather than screening every input.</div></td>
+          </tr>
+          <tr>
+            <td>Reconciliation between Workday and payroll outputs depends on country-specific comparison routines, including spreadsheet-based work in some markets.</td>
+            <td><div class="approach-tag">Stage 2 · Pre-payroll validation &amp; reconciliation</div><div>Comparison between Workday and each target payroll system without prior schema alignment. Field mapping inferred by the model. Configurable to run on a defined schedule, with exceptions surfaced as ServiceNow tickets.</div></td>
+          </tr>
+          <tr>
+            <td>Each Workday-to-payroll integration is built and maintained as a separate engineering effort, country by country.</td>
+            <td><div class="approach-tag">Configurable connector layer</div><div>Country connectors are configured rather than coded. datascalehr is the partner connector layer for the Workday DCOD API, released in partnership with Workday in April 2026. SDWorx, Strada, and ADP are existing partners with live integrations.</div></td>
+          </tr>
+          <tr>
+            <td>Corrections made by one team do not systematically benefit other teams or other countries.</td>
+            <td><div class="approach-tag">Shared knowledge model</div><div>Every validated correction is captured and applied to subsequent transactions across the estate, at both Stage 1 and Stage 2. The current model contains 1.5 million validated mapping decisions across 150+ countries.</div></td>
+          </tr>
+          <tr>
+            <td>Pay equity reporting, general ledger posting, and labor cost reporting are treated as separate initiatives, each requiring its own data extraction and reconciliation.</td>
+            <td><div class="approach-tag">Single data layer for adjacent reporting</div><div>Once sources are connected to datascalehr, additional reporting use cases are configured rather than built. The data layer is the same; the consumer changes.</div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- S04 -->
+  <section class="section" id="section-04">
+    <div class="section-header">
+      <div class="section-num">04</div>
+      <div class="section-titles">
+        <h2>Validation mechanism</h2>
+        <p>The same field-level mechanism is applied at both Stage 1 (pre-Workday) and Stage 2 (pre-payroll). Validation rules are inferred from the target systems rather than coded into datascalehr separately.</p>
+      </div>
+    </div>
+
+    <div class="validation-flow">
+      <div class="val-step">
+        <div class="val-step-line"><div class="val-num">1</div><div class="val-connector"></div></div>
+        <div class="val-body">
+          <div class="val-title">Incoming request</div>
+          <div class="val-desc">Via ServiceNow ticket or Workday update — the transaction enters the datascalehr context layer at the appropriate stage.</div>
+        </div>
+      </div>
+      <div class="val-step">
+        <div class="val-step-line"><div class="val-num">2</div><div class="val-connector"></div></div>
+        <div class="val-body">
+          <div class="val-title">Knowledge model inspection</div>
+          <div class="val-desc">Field-level inspection against four learned rule types — pulled from target systems, not maintained separately inside datascalehr.</div>
+          <div class="val-rules">
+            <div class="val-rule-box"><div class="val-rule-title">Required fields</div><div class="val-rule-desc">Target system tells us which fields cannot be empty — e.g. tax ID, cost center, work location.</div></div>
+            <div class="val-rule-box"><div class="val-rule-title">Format rules</div><div class="val-rule-desc">IBAN check, postal code by country, date format, phone patterns, currency precision.</div></div>
+            <div class="val-rule-box"><div class="val-rule-title">Value lists</div><div class="val-rule-desc">Accepted codes for country, currency, contract type — learned from each target system and kept current.</div></div>
+            <div class="val-rule-box"><div class="val-rule-title">Cross-field logic</div><div class="val-rule-desc">Combinations that must be valid together — e.g. country + tax class + work permit type.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="val-branch">
+      <div class="val-branch-box pass-box">
+        <div class="branch-header"><div class="branch-icon pass-icon">✓</div><span style="color:var(--success)">3a · Pass</span></div>
+        <div class="branch-desc">Data is complete and valid. Flows to the production cycle without lifecycle team intervention.</div>
+      </div>
+      <div class="val-branch-box fail-box">
+        <div class="branch-header"><div class="branch-icon fail-icon">⚠</div><span style="color:var(--warning)">3b · Fail</span></div>
+        <div class="branch-desc">Field flagged with reason. Request blocked. ServiceNow ticket created and routed to the originating source business partner.</div>
+      </div>
+    </div>
+
+    <div class="validation-flow">
+      <div class="val-step">
+        <div class="val-step-line"><div class="val-num">4</div><div class="val-connector"></div></div>
+        <div class="val-body">
+          <div class="val-title">Production cycle or exception routing</div>
+          <div class="val-desc">Valid data proceeds through the Workday → payroll provider cycle. Failed validations are routed as ServiceNow tickets to the source business partner, citing the specific field and the specific reason.</div>
+        </div>
+      </div>
+      <div class="val-step">
+        <div class="val-step-line"><div class="val-num compound">↺</div></div>
+        <div class="val-body" style="padding-bottom:0">
+          <div class="val-title">Knowledge compounds</div>
+          <div class="val-desc">When an admin resolves a ticket, the resolution is captured by the model. Subsequent transactions across the estate benefit from the correction at both Stage 1 and Stage 2.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feedback-loop">
+      <div class="feedback-loop-icon">⟳</div>
+      <div class="feedback-loop-text">Each resolved exception becomes part of the validation surface for every subsequent transaction. <strong>The feedback loop from Step 5 back into Step 2 is what makes the model compound.</strong> Validation logic is centralized but not duplicated — four rule types, inferred and maintained against each connected target system.</div>
+    </div>
+  </section>
+
+  <!-- S05 -->
+  <section class="section" id="section-05">
+    <div class="section-header">
+      <div class="section-num">05</div>
+      <div class="section-titles">
+        <h2>Implementation approach</h2>
+        <p>A phased approach starting with Germany SDWorx as the pilot, given the existing operational maturity between the Novartis Germany payroll team and SDWorx. Country expansion follows once the pilot validates the operational pattern.</p>
+      </div>
+    </div>
+
+    <div class="phases-timeline">
+      <div class="phase-card">
+        <div class="phase-header"><div class="phase-tag">Phase 1</div><div class="phase-name">Germany pilot with SDWorx</div><div class="phase-timing">Weeks 1–4</div></div>
+        <div class="phase-body"><ul>
+          <li>Connect Workday to SDWorx Germany via datascalehr</li>
+          <li>Validate field-level rules against both systems</li>
+          <li>Run reconciliation on two months of historical payroll output</li>
+          <li>Generate exception tickets through ServiceNow</li>
+        </ul></div>
+      </div>
+      <div class="phase-card">
+        <div class="phase-header"><div class="phase-tag">Phase 2</div><div class="phase-name">Pre-production layer in operation</div><div class="phase-timing">Weeks 5–10</div></div>
+        <div class="phase-body"><ul>
+          <li>Insert validation upstream of Workday updates</li>
+          <li>Operational handover to the People Services Lifecycle team</li>
+          <li>Define exception ticket routing and resolution workflow within ServiceNow</li>
+        </ul></div>
+      </div>
+      <div class="phase-card">
+        <div class="phase-header"><div class="phase-tag">Phase 3</div><div class="phase-name">Country expansion</div><div class="phase-timing">Months 3–6</div></div>
+        <div class="phase-body"><ul>
+          <li>Extend to SDWorx Austria and Belgium</li>
+          <li>Then to Strada and ADP estates</li>
+          <li>Country-specific systems (Russia, China, Japan) and Promenix-supported countries on a defined sequence</li>
+        </ul></div>
+      </div>
+    </div>
+
+    <div style="font-size:11px;font-weight:600;letter-spacing:0.8px;text-transform:uppercase;color:var(--medium-gray);margin-bottom:14px">Existing payroll provider relationships</div>
+    <div class="partner-grid">
+      <div class="partner-card"><div class="partner-name">SDWorx</div><div class="partner-desc">Live in 15 countries. Existing operational relationship with Novartis Germany since 15+ years.</div></div>
+      <div class="partner-card"><div class="partner-name">Strada</div><div class="partner-desc">Multi-year contract. Top-three global payroll service provider.</div></div>
+      <div class="partner-card"><div class="partner-name">ADP</div><div class="partner-desc">In production via the ADP Celergo platform.</div></div>
+      <div class="partner-card"><div class="partner-name">Workday</div><div class="partner-desc">Partnership covering the Global Payroll Connect roadmap through the DCOD API.</div></div>
+    </div>
+
+    <div style="margin-top:16px;padding:14px 18px;background:rgba(16,185,129,0.04);border:1px solid rgba(16,185,129,0.2);border-radius:8px;font-size:13.5px;color:var(--charcoal)">
+      <strong style="color:var(--success)">No replacement of existing Novartis systems is required by this proposal.</strong>
+    </div>
+  </section>
+
+  <!-- S06 -->
+  <section class="section" id="section-06">
+    <div class="section-header">
+      <div class="section-num">06</div>
+      <div class="section-titles">
+        <h2>Proposed next steps</h2>
+        <p>The sequence below reflects the agreement reached on the call. Timing assumes the week of 25 May 2026 for the demonstration, following the datascalehr team's prior travel commitments.</p>
+      </div>
+    </div>
+
+    <div class="next-steps-grid">
+      <div class="next-step-card">
+        <div class="next-step-icon">🔒</div>
+        <div class="next-step-content">
+          <div class="next-step-title">Mutual non-disclosure agreement</div>
+          <div class="next-step-desc">datascalehr template to be sent this week, copying Sebastian Münich (Global Head of Payroll) and Nicole Adler (Germany Payroll).</div>
+          <div class="next-step-timing">This week</div>
+        </div>
+      </div>
+      <div class="next-step-card">
+        <div class="next-step-icon">📊</div>
+        <div class="next-step-content">
+          <div class="next-step-title">Demonstration on Novartis data</div>
+          <div class="next-step-desc">Sixty-minute session in the week of 25 May 2026. A short preparation call with Lenore (datascalehr Customer Success) precedes the demonstration to align on the data set.</div>
+          <div class="next-step-timing">Week of 25 May 2026</div>
+        </div>
+      </div>
+      <div class="next-step-card">
+        <div class="next-step-icon">🏗</div>
+        <div class="next-step-content">
+          <div class="next-step-title">Architecture session</div>
+          <div class="next-step-desc">Following the demonstration, a working session with Andres Gallardo (datascalehr service engineering) to define the scope of the pre-production layer beyond the initial Germany pilot.</div>
+          <div class="next-step-timing">Following demonstration</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="living-doc">
+      <div class="living-doc-title">Living document</div>
+      <div class="living-doc-desc">This page reflects the current understanding of the engagement as of 11 May 2026. It is updated after each working session to keep the proposal aligned with what is learned together. Open questions, scope refinements, and revisions to the implementation plan are reflected here directly.</div>
+    </div>
+
+    <div class="changelog">
+      <div class="changelog-title">Change log</div>
+      <div class="changelog-item"><div class="changelog-version">v1.1</div><div class="changelog-desc">Added current-state diagram (section 01) for review and rectification. Architecture revised to show datascalehr as a context layer used at two stages: pre-Workday and pre-payroll validation, per re-reading of the 2 May discussion.</div></div>
+      <div class="changelog-item"><div class="changelog-version">v1.0</div><div class="changelog-desc">Initial proposal following the 2 May discussion.</div></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-left">datascalehr — Confidential proposal for Novartis P&amp;O</div>
+    <div class="footer-right">v1.1 · 11 May 2026</div>
+  </footer>
+
+</div>
+
+<script>
+  const sections = document.querySelectorAll('[id^="section-"], #hero');
+  const navItems = document.querySelectorAll('.nav-item');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        navItems.forEach(item => {
+          item.classList.remove('active');
+          if (item.getAttribute('href') === '#' + id) item.classList.add('active');
+        });
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  sections.forEach(s => observer.observe(s));
+</script>
+
+
+</body></html>
